@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六合彩 17注聰明組合</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --primary-color: #e60012; /* 馬會紅 */
+            --text-color: #333;
+        }
+        body {
+            font-family: 'PingFang HK', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h2 { margin-bottom: 5px; }
+        p.subtitle { color: #666; font-size: 0.9em; margin-bottom: 20px; text-align: center; }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s, background-color 0.2s;
+            margin-bottom: 30px;
+        }
+        button:active { transform: scale(0.95); }
+        button:hover { background-color: #cc0010; }
+
+        .ticket-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 1000px;
+        }
+        .ticket {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ticket-num {
+            font-weight: bold;
+            color: #888;
+            width: 40px;
+        }
+        .balls {
+            display: flex;
+            gap: 8px;
+        }
+        .ball {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 10px 10px, #fff, #ddd);
+            border: 1px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            box-shadow: inset -2px -2px 4px rgba(0,0,0,0.2);
+        }
+        /* 馬會經典波色 */
+        .ball.red { border-color: #e60012; color: #e60012; }
+        .ball.blue { border-color: #0055a4; color: #0055a4; }
+        .ball.green { border-color: #009944; color: #009944; }
+    </style>
+</head>
+<body>
+
+    <h2>🎯 17注聰明組合極速版</h2>
+    <p class="subtitle">完美涵蓋 1-49 號碼 ｜ 系統級防撞號 ｜ 絕對隨機</p>
+    
+    <button onclick="generateBalls()">一鍵生成 17 注</button>
+    
+    <div class="ticket-container" id="output">
+        </div>
+
+    <script>
+        // 判斷波色
+        function getBallColor(num) {
+            const redBalls = [1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
+            const blueBalls = [3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
+            if (redBalls.includes(num)) return 'red';
+            if (blueBalls.includes(num)) return 'blue';
+            return 'green';
+        }
+
+        function generateBalls() {
+            let tickets = Array.from({length: 17}, () => []);
+            let pool = Array.from({length: 49}, (_, i) => i + 1);
+
+            // Fisher-Yates 洗牌 (保證真隨機)
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            // 將 49 個號碼派入 17 注
+            let poolIdx = 0;
+            for (let i = 0; i < 17; i++) {
+                for (let j = 0; j < 6; j++) {
+                    if (poolIdx < 49) {
+                        tickets[i].push(pool[poolIdx]);
+                        poolIdx++;
+                    }
+                }
+            }
+
+            // 填補剩餘空位，並防止單注內有重複號碼
+            for (let i = 0; i < 17; i++) {
+                while (tickets[i].length < 6) {
+                    let randomNum = Math.floor(Math.random() * 49) + 1;
+                    if (!tickets[i].includes(randomNum)) {
+                        tickets[i].push(randomNum);
+                    }
+                }
+            }
+
+            // 每注號碼由細排到大
+            tickets.forEach(ticket => ticket.sort((a, b) => a - b));
+
+            // 將結果畫上網頁
+            const outputDiv = document.getElementById('output');
+            outputDiv.innerHTML = ''; 
+
+            tickets.forEach((ticket, index) => {
+                const ticketDiv = document.createElement('div');
+                ticketDiv.className = 'ticket';
+                
+                let ballsHtml = `<div class="ticket-num">第${index + 1}注</div><div class="balls">`;
+                ticket.forEach(num => {
+                    let colorClass = getBallColor(num);
+                    ballsHtml += `<div class="ball ${colorClass}">${num}</div>`;
+                });
+                ballsHtml += `</div>`;
+                
+                ticketDiv.innerHTML = ballsHtml;
+                outputDiv.appendChild(ticketDiv);
+            });
+        }
+
+        // 網頁一打開自動生成一次
+        window.onload = generateBalls;
+    </script>
+</body>
+</html>
